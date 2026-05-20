@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I'm So Sorry</title>
+    <style>
+        :root {
+            /* Original crochet palette */
+            --yarn-red: #d9534f;
+            --yarn-pink: #f2b3b3;
+            --yarn-tulip: #ff9a9e;
+            --yarn-stem: #95c1a1;
+            --yarn-wrap: #e6ccb2;
+            
+            /* Text & box color styling */
+            --text-color: #f5f0e8;
+            --container-bg: rgba(10, 15, 30, 0.75); 
+            --dashed-border: rgba(242, 179, 179, 0.6);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', serif;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            text-align: center;
+            position: relative;
+        }
+
+        /* ==========================================================================
+           BACKGROUND CODE (Stormy Sky, Clouds, Sea & Forest built entirely in CSS)
+           ========================================================================== */
+        
+        /* 1. Base Sky and Storm Clouds Overlay */
+        .scenery-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            /* Dark stormy sky base gradient */
+            background: linear-gradient(to bottom, #050508 0%, #151a28 60%, #1d293d 100%);
+        }
+
+        /* CSS generated heavy black storm clouds */
+        .scenery-background::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -10%;
+            width: 120%;
+            height: 45%;
+            background: 
+                radial-gradient(circle at 20% 40%, #0d0d13 0%, transparent 50%),
+                radial-gradient(circle at 50% 20%, #08080c 0%, transparent 60%),
+                radial-gradient(circle at 80% 50%, #0f1016 0%, transparent 50%),
+                rgba(10, 10, 14, 0.4);
+            filter: blur(20px);
+            opacity: 0.9;
+        }
+
+        /* 2. Pure CSS Dark Sea Layer */
+        .css-sea {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            z-index: -1;
+            background: linear-gradient(to bottom, #0c1b2a 0%, #060f18 100%);
+            box-shadow: inset 0 20px 30px rgba(0,0,0,0.5);
+        }
+        
+        /* Subtle deep sea horizon shine */
+        .css-sea::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.08);
+            filter: blur(1px);
+        }
+
+        /* 3. Pure CSS Dark Forest Silhouette Layer */
+        .css-forest {
+            position: fixed;
+            bottom: 38%; /* Sits exactly on the sea horizon line */
+            left: 0;
+            width: 100%;
+            height: 80px;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.85;
+            /* Creates a repeating silhouette of sharp pine trees out of code */
+            background-image: linear-gradient(135deg, #09140e 25%, transparent 25%), 
+                              linear-gradient(225deg, #09140e 25%, transparent 25%);
+            background-size: 30px 90px;
+            background-position: 0 0;
+        }
+
+        /* Back row of trees for depth */
+        .css-forest-back {
+            position: fixed;
+            bottom: 39%;
+            left: 15px;
+            width: 100%;
+            height: 70px;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.4;
+            background-image: linear-gradient(135deg, #050b08 25%, transparent 25%), 
+                              linear-gradient(225deg, #050b08 25%, transparent 25%);
+            background-size: 20px 70px;
+        }
+
+        /* Soft noise texture overlay */
+        .texture-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(rgba(255,255,255,0.02) 1px, transparent 0);
+            background-size: 8px 8px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* ==========================================================================
+           INTERFACE & CARDS
+           ========================================================================== */
+
+        /* Initial Screen overlay matching the CSS theme colors */
+        #envelope-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #07090e 0%, #0d131f 100%);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .open-btn {
+            background-color: transparent;
+            color: var(--text-color);
+            border: 2px dashed var(--dashed-border);
+            padding: 15px 30px;
+            font-family: 'Georgia', serif;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .open-btn:hover {
+            transform: scale(1.05);
+            background-color: rgba(255, 249, 249, 0.08);
+        }
+
+        .container {
+            max-width: 540px;
+            padding: 35px 30px;
+            margin: 20px;
+            background: var(--container-bg);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 2px dashed var(--dashed-border);
+            opacity: 0;
+            transition: opacity 1.5s ease;
+            z-index: 2;
+        }
+
+        /* Crochet Heart */
+        .crochet-heart {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 35px auto;
+            animation: heartbeat 1.5s infinite ease-in-out;
+            filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.5));
+        }
+
+        .crochet-heart::before,
+        .crochet-heart::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 60px;
+            height: 95px;
+            background-color: var(--yarn-red);
+            border-radius: 50px 50px 0 0;
+            border: 2.5px dashed rgba(255,255,255,0.4); 
+            box-sizing: border-box;
+        }
+
+        .crochet-heart::before {
+            left: 60px;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+        }
+
+        .crochet-heart::after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+
+        /* Crochet Tulip Bouquet Container */
+        .bouquet-container {
+            position: relative;
+            width: 180px;
+            height: 190px;
+            margin: 0 auto 25px auto;
+            filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.5));
+        }
+
+        /* Stems */
+        .stem {
+            position: absolute;
+            width: 4px;
+            height: 100px;
+            background: var(--yarn-stem);
+            border-left: 1px dashed rgba(255,255,255,0.3);
+            bottom: 40px;
+        }
+        .stem-1 { left: 75px; transform: rotate(-15deg); }
+        .stem-2 { left: 90px; height: 110px; bottom: 40px; }
+        .stem-3 { left: 105px; transform: rotate(15deg); }
+
+        /* Crochet Tulips */
+        .tulip {
+            position: absolute;
+            width: 40px;
+            height: 45px;
+            background: var(--yarn-tulip);
+            border-radius: 20px 20px 15px 15px;
+            border: 2px dashed rgba(255,255,255,0.4);
+            box-sizing: border-box;
+            animation: sway 4s infinite ease-in-out;
+            transform-origin: bottom center;
+        }
+        
+        .tulip::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 10px;
+            width: 16px;
+            height: 25px;
+            background: var(--yarn-tulip);
+            border-left: 2px dashed rgba(255,255,255,0.4);
+            border-right: 2px dashed rgba(255,255,255,0.4);
+            border-radius: 50% 50% 0 0;
+        }
+
+        .tulip-1 { top: 15px; left: 45px; animation-delay: 0.5s; }
+        .tulip-2 { top: 0px; left: 70px; }
+        .tulip-3 { top: 20px; left: 95px; animation-delay: 1s; }
+
+        /* Bouquet Wrapper */
+        .wrap {
+            position: absolute;
+            bottom: 10px;
+            left: 50px;
+            width: 80px;
+            height: 60px;
+            background: var(--yarn-wrap);
+            clip-path: polygon(0% 0%, 100% 0%, 75% 100%, 25% 100%);
+            border: 2px dashed rgba(90, 74, 66, 0.2);
+            opacity: 0.95;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .wrap::after {
+            content: "🎀";
+            position: absolute;
+            bottom: 5px;
+            font-size: 1.2rem;
+        }
+
+        /* Message Styling */
+        .message-box {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            margin-top: 20px;
+            min-height: 220px;
+            text-align: left;
+            padding: 0 5px;
+        }
+
+        .apology-text {
+            display: inline-block;
+            white-space: pre-wrap;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.1); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.15); }
+            70% { transform: scale(1); }
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(6deg); }
+        }
+
+        .hint {
+            font-size: 0.85rem;
+            opacity: 0.5;
+            margin-top: 30px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scenery-background"></div>
+    <div class="css-forest-back"></div>
+    <div class="css-forest"></div>
+    <div class="css-sea"></div>
+    <div class="texture-overlay"></div>
+
+    <div id="envelope-overlay">
+        <p style="font-style: italic; margin-bottom: 20px; letter-spacing: 1px;">For you, who loves the storm...</p>
+        <button class="open-btn" onclick="openPage()">Open with Love 🤍</button>
+    </div>
+
+    <audio id="bg-music" loop preload="auto">
+        <source src="https://archive.org/download/late-night-drive-home-stress-relief/late%20night%20drive%20home%20-%20Stress%20Relief.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container" id="main-content">
+        <div class="crochet-heart"></div>
+
+        <div class="bouquet-
